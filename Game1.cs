@@ -3,7 +3,8 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
-using System.Drawing;
+
+
 
 
 
@@ -19,6 +20,18 @@ namespace SpaceInvaders
         public Texture2D enemyTex;
         public Enemy enemy;
         public List<Enemy> enemyList;
+
+        public Vector2 playerPos;
+        public Player player;
+        public Texture2D playerTex;
+
+        public Texture2D bulletTex;
+        public Vector2 bulletPos;
+        public Bullet bullet;
+        public List<Bullet> bulletList;
+
+        public int windowWidth;
+        public int windowHeight;
 
 
         
@@ -37,9 +50,6 @@ namespace SpaceInvaders
         {
             // TODO: Add your initialization logic here
 
-            graphics.IsFullScreen = false;
-            graphics.PreferredBackBufferWidth = 800;
-            graphics.PreferredBackBufferHeight = 1200;
 
 
             base.Initialize();
@@ -49,9 +59,19 @@ namespace SpaceInvaders
         {
             spriteBatch = new SpriteBatch(GraphicsDevice);
 
+            windowWidth = Window.ClientBounds.Width;
+            windowHeight = Window.ClientBounds.Height;
+
             enemyList = new List<Enemy>();
             enemyPos = new Vector2(0, 0);
             enemyTex = Content.Load<Texture2D>("ball");
+
+            playerTex = Content.Load<Texture2D>("ball");
+            playerPos = new Vector2(windowWidth / 2 - playerTex.Width, windowHeight - 30 - playerTex.Height); //Centrerar Player 30 px från nedre kant
+
+            bulletTex = Content.Load<Texture2D>("ball");
+            bulletPos = new Vector2(0, 0);
+            bulletList = new List<Bullet>();
 
             for (int Y = 0; Y < 3; Y++)
             {
@@ -64,6 +84,10 @@ namespace SpaceInvaders
 
                 }
             }
+
+            player = new Player(playerTex, playerPos, windowWidth);
+
+
 
      
 
@@ -78,10 +102,31 @@ namespace SpaceInvaders
             // TODO: Add your update logic here
 
 
+
+            if (Keyboard.GetState().IsKeyDown(Keys.Space))
+            {
+                bulletPos = player.pos;
+                bullet = new Bullet(player.pos, bulletTex);
+                bulletList.Add(bullet);
+            }
             foreach (Enemy enemy in enemyList)
             {
                 enemy.Update();
             }
+            foreach (Bullet bullet in bulletList)
+            {
+                bullet.Update();
+            }
+
+
+            base.Update(gameTime);      
+
+            player.Update();
+
+
+
+
+                
 
 
 
@@ -91,7 +136,7 @@ namespace SpaceInvaders
 
         protected override void Draw(GameTime gameTime)
         {
-            GraphicsDevice.Clear(Microsoft.Xna.Framework.Color.CornflowerBlue);
+            GraphicsDevice.Clear(Microsoft.Xna.Framework.Color.DarkGray);
 
             // TODO: Add your drawing code here
             spriteBatch.Begin();
@@ -99,7 +144,16 @@ namespace SpaceInvaders
             {
                 enemy.Draw(spriteBatch);
             }
+            foreach (Bullet bullet in bulletList)
+            {
+                bullet.Draw(spriteBatch);
+            }
+            player.Draw(spriteBatch);
+
+
+
             spriteBatch.End();
+
 
 
             base.Draw(gameTime);
@@ -108,3 +162,6 @@ namespace SpaceInvaders
         }
     }
 }
+// System.Diagnotics.Debug.Writeline("")
+// Rectangle rec1 = new Rectangle(x,x,x,x)
+// if (rect.Intersects((rec2))
